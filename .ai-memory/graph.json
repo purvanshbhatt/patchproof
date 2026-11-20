@@ -1,0 +1,330 @@
+{
+  "generatedAt": "2026-08-23T05:02:52.837Z",
+  "projectId": "purvanshbhatt-patchproof",
+  "nodes": [
+    {
+      "id": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "type": "session",
+      "label": "New session - 2026-08-22T03:16:21.417Z",
+      "weight": 220,
+      "meta": {
+        "ide": "opencode",
+        "updatedAt": "2026-08-23T03:38:36.204Z"
+      }
+    },
+    {
+      "id": "file:s://skills.sh",
+      "type": "file",
+      "label": "s://skills.sh",
+      "weight": 4
+    },
+    {
+      "id": "file:s://pypi.org",
+      "type": "file",
+      "label": "s://pypi.org",
+      "weight": 3
+    },
+    {
+      "id": "file:s://registry.npmjs",
+      "type": "file",
+      "label": "s://registry.npmjs",
+      "weight": 3
+    },
+    {
+      "id": "file:s://www.npmjs",
+      "type": "file",
+      "label": "s://www.npmjs",
+      "weight": 2
+    },
+    {
+      "id": "file:poc.curl",
+      "type": "file",
+      "label": "poc.curl",
+      "weight": 2
+    },
+    {
+      "id": "file:demo/demo.tape",
+      "type": "file",
+      "label": "demo/demo.tape",
+      "weight": 2
+    },
+    {
+      "id": "file:a/main.py",
+      "type": "file",
+      "label": "a/main.py",
+      "weight": 1
+    },
+    {
+      "id": "file:b/main.py",
+      "type": "file",
+      "label": "b/main.py",
+      "weight": 1
+    },
+    {
+      "id": "file:C:/Users/purva/.agents",
+      "type": "file",
+      "label": "C:/Users/purva/.agents",
+      "weight": 1
+    },
+    {
+      "id": "file:bin/patchproof.js",
+      "type": "file",
+      "label": "bin/patchproof.js",
+      "weight": 1
+    },
+    {
+      "id": "file:C:/Users/purva/AppData/Local/npm-cache/_logs/2026-08-23T03_22_54_126Z-debug-0.log",
+      "type": "file",
+      "label": "C:/Users/purva/AppData/Local/npm-cache/_logs/2026-08-23T03_22_54_126Z-debug-0.log",
+      "weight": 1
+    },
+    {
+      "id": "file:s://github.com",
+      "type": "file",
+      "label": "s://github.com",
+      "weight": 1
+    },
+    {
+      "id": "file:demo/demo.gif",
+      "type": "file",
+      "label": "demo/demo.gif",
+      "weight": 1
+    },
+    {
+      "id": "file:purvanshbhatt/patchproof@v0.1",
+      "type": "file",
+      "label": "purvanshbhatt/patchproof@v0.1",
+      "weight": 1
+    },
+    {
+      "id": "topic:skills",
+      "type": "topic",
+      "label": "skills",
+      "weight": 1
+    },
+    {
+      "id": "topic:skill",
+      "type": "topic",
+      "label": "skill",
+      "weight": 1
+    },
+    {
+      "id": "topic:exploit",
+      "type": "topic",
+      "label": "exploit",
+      "weight": 1
+    },
+    {
+      "id": "topic:notice",
+      "type": "topic",
+      "label": "notice",
+      "weight": 1
+    },
+    {
+      "id": "topic:patchproof",
+      "type": "topic",
+      "label": "patchproof",
+      "weight": 1
+    },
+    {
+      "id": "topic:patch",
+      "type": "topic",
+      "label": "patch",
+      "weight": 1
+    },
+    {
+      "id": "topic:github",
+      "type": "topic",
+      "label": "github",
+      "weight": 1
+    },
+    {
+      "id": "topic:user",
+      "type": "topic",
+      "label": "user",
+      "weight": 1
+    },
+    {
+      "id": "topic:find",
+      "type": "topic",
+      "label": "find",
+      "weight": 1
+    },
+    {
+      "id": "topic:security",
+      "type": "topic",
+      "label": "security",
+      "weight": 1
+    },
+    {
+      "id": "topic:local",
+      "type": "topic",
+      "label": "local",
+      "weight": 1
+    },
+    {
+      "id": "topic:step",
+      "type": "topic",
+      "label": "step",
+      "weight": 1
+    }
+  ],
+  "edges": [
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "file:s://skills.sh",
+      "relation": "touched",
+      "weight": 4
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "file:s://pypi.org",
+      "relation": "touched",
+      "weight": 3
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "file:s://registry.npmjs",
+      "relation": "touched",
+      "weight": 3
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "file:s://www.npmjs",
+      "relation": "touched",
+      "weight": 2
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "file:poc.curl",
+      "relation": "touched",
+      "weight": 2
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "file:demo/demo.tape",
+      "relation": "touched",
+      "weight": 2
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "file:a/main.py",
+      "relation": "touched",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "file:b/main.py",
+      "relation": "touched",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "file:C:/Users/purva/.agents",
+      "relation": "touched",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "file:bin/patchproof.js",
+      "relation": "touched",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "file:C:/Users/purva/AppData/Local/npm-cache/_logs/2026-08-23T03_22_54_126Z-debug-0.log",
+      "relation": "touched",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "file:s://github.com",
+      "relation": "touched",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "file:demo/demo.gif",
+      "relation": "touched",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "file:purvanshbhatt/patchproof@v0.1",
+      "relation": "touched",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "topic:skills",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "topic:skill",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "topic:exploit",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "topic:notice",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "topic:patchproof",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "topic:patch",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "topic:github",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "topic:user",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "topic:find",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "topic:security",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "topic:local",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:opencode:ses_fd887d6dcffeQSfptfDvZBHnKR",
+      "target": "topic:step",
+      "relation": "discusses",
+      "weight": 1
+    }
+  ]
+}
