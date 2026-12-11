@@ -1,13 +1,12 @@
---- a/app/main.py
-+++ b/app/main.py
-@@ -8,7 +8,7 @@
+diff --git a/main.py b/main.py
+index fcaf9a6..b3109fa 100644
+--- a/main.py
++++ b/main.py
+@@ -17,6 +17,5 @@ db.executescript(
+ 
  @app.get("/")
- async def root(request: Request):
-     # Simulate a SQL injection leak
--    query = request.query_params.get("id", "1")
--    if "OR '1'='1'" in query:
--        return HTMLResponse(content="EXPLOIT_LEAK: admin_password=supersecret", status_code=200)
-+    query = request.query_params.get("id", "1")
-+    if "OR" in query or "'" in query:
-+        return HTMLResponse(content="Invalid Input", status_code=400)
-     return HTMLResponse(content="Hello World")
+ def root(id: str = "1"):
+-    # VULNERABLE: user input is concatenated into the SQL statement.
+-    rows = db.execute(f"SELECT name, note FROM users WHERE id = '{id}'").fetchall()
++    rows = db.execute("SELECT name, note FROM users WHERE id = ?", (id,)).fetchall()
+     return PlainTextResponse("\n".join(f"{name}: {note}" for name, note in rows) or "not found")

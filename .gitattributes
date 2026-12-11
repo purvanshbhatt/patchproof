@@ -1,0 +1,4 @@
+# Line endings are LF everywhere, on every machine (Windows and Linux share this repo).
+* text=auto eol=lf
+*.png binary
+*.gif binary

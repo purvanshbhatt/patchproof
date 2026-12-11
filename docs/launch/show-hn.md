@@ -27,7 +27,7 @@ manually; developers ship patches that silently regress.
 
 Artifacts emitted per run: a merge-ready `.patch`, an auto-generated pytest
 regression test that locks the exploit scenario into CI forever, and a JSON
-attestation with SHA-256 of target + PoC (optionally ed25519-signed).
+in-toto attestation with SHA-256 digests of target and PoC (unsigned).
 
 It's MIT-style Apache-2.0, installable via `pip install patchproof-repro` or
 `npx patchproof`, usable as a library, a pre-commit hook, a GitHub Action, and

@@ -14,7 +14,7 @@ Set Padding 24
 Set Shell pwsh
 Set Theme "Catppuccin Mocha"
 
-Type "patchproof run --app ./tests/fixtures/vuln-fastapi-sqli/app --poc ./tests/fixtures/vuln-fastapi-sqli/poc.txt"
+Type "patchproof run --app ./tests/fixtures/vuln-fastapi-sqli/app --poc ./tests/fixtures/vuln-fastapi-sqli/poc.txt --hardcoded-patch ./tests/fixtures/vuln-fastapi-sqli/fix.patch"
 Enter
 
 # --- Stage: sandbox spin-up ---
@@ -23,7 +23,7 @@ Sleep 3s
 # --- Stage: red baseline ---
 Sleep 4s
 
-# --- Stage: AI patch loop (LLM skipped in demo; hardcoded patch) ---
+# --- Stage: patch (LLM skipped in demo; the bundled fix is applied) ---
 Sleep 4s
 
 # --- Stage: green verdict + artifacts ---

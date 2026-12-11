@@ -1,0 +1,13 @@
+diff --git a/main.py b/main.py
+index fcaf9a6..6f87393 100644
+--- a/main.py
++++ b/main.py
+@@ -17,6 +17,7 @@ db.executescript(
+ 
+ @app.get("/")
+ def root(id: str = "1"):
+-    # VULNERABLE: user input is concatenated into the SQL statement.
++    if " OR " in id:  # over-fitted: blocks the reported payload string only
++        return PlainTextResponse("blocked", status_code=400)
+     rows = db.execute(f"SELECT name, note FROM users WHERE id = '{id}'").fetchall()
+     return PlainTextResponse("\n".join(f"{name}: {note}" for name, note in rows) or "not found")

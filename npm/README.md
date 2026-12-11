@@ -16,6 +16,7 @@ npx patchproof run   --app ./my-app --poc ./poc.curl
 npx patchproof verify --app ./my-app --poc ./poc.curl --patch ./fix.patch
 ```
 
-Docker is required at run time — the engine executes exploits inside an
-ephemeral container. See the [main repo](https://github.com/purvanshbhatt/patchproof)
+Docker is optional: `--runner docker` isolates the target in a container,
+`--runner local` needs only Python. The launcher installs the latest PyPI
+release of `patchproof-repro`. See the [main repo](https://github.com/purvanshbhatt/patchproof)
 for the full documentation.

@@ -15,8 +15,8 @@ It ingests a PoC exploit (curl / raw HTTP / Nuclei JSON / Python), reproduces
 it against the target app in an ephemeral Docker container (RED), uses an LLM
 to draft a minimal fix, hot-reloads, and re-executes the identical PoC until
 blocked (GREEN) — then runs the project's test suite and emits a merge-ready
-`.patch`, an auto-generated regression test, and a SHA-256 attestation
-(optional ed25519-signed). Ships as CLI (PyPI/npm), Python library, GitHub
+`.patch`, an auto-generated regression test, and an in-toto attestation.
+Ships as CLI (PyPI/npm), Python library, GitHub
 Action, pre-commit hook, and MCP server.
 
 - Repo: https://github.com/purvanshbhatt/patchproof
@@ -26,5 +26,5 @@ Action, pre-commit hook, and MCP server.
 Suggested entry (matches list style):
 
 ```
-- [PatchProof](https://github.com/purvanshbhatt/patchproof) - Verifies security patches by re-executing PoC exploits in an ephemeral sandbox until red turns green; emits merge-ready diffs, regression tests, and signed attestations. ![Apache2](https://img.shields.io/badge/license-Apache--2.0-blue)
+- [PatchProof](https://github.com/purvanshbhatt/patchproof) - Verifies security patches by re-executing PoC exploits in an ephemeral sandbox until red turns green; emits merge-ready diffs, regression tests, and in-toto attestations. ![Apache2](https://img.shields.io/badge/license-Apache--2.0-blue)
 ```
