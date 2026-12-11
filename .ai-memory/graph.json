@@ -1,7 +1,17 @@
 {
-  "generatedAt": "2026-12-11T01:09:35.928Z",
+  "generatedAt": "2026-12-11T01:58:42.229Z",
   "projectId": "purvanshbhatt-patchproof",
   "nodes": [
+    {
+      "id": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "type": "session",
+      "label": "Below is a conversation log from a Claude Code coding session. Create a summary ",
+      "weight": 2,
+      "meta": {
+        "ide": "claude-code",
+        "updatedAt": "2026-12-11T01:58:41.448Z"
+      }
+    },
     {
       "id": "session:claude-code:e1038840-cdc1-4b30-b70e-715de6294192",
       "type": "session",
@@ -16,18 +26,18 @@
       "id": "file:s://github.com",
       "type": "file",
       "label": "s://github.com",
-      "weight": 23
-    },
-    {
-      "id": "file:src/patchproof/cli.py",
-      "type": "file",
-      "label": "src/patchproof/cli.py",
-      "weight": 10
+      "weight": 25
     },
     {
       "id": "file:src/patchproof/ingest/normalize.py",
       "type": "file",
       "label": "src/patchproof/ingest/normalize.py",
+      "weight": 11
+    },
+    {
+      "id": "file:src/patchproof/cli.py",
+      "type": "file",
+      "label": "src/patchproof/cli.py",
       "weight": 10
     },
     {
@@ -43,6 +53,24 @@
       "weight": 9
     },
     {
+      "id": "file:src/patchproof/sandbox/runner.py",
+      "type": "file",
+      "label": "src/patchproof/sandbox/runner.py",
+      "weight": 8
+    },
+    {
+      "id": "file:src/patchproof/patch/apply.py",
+      "type": "file",
+      "label": "src/patchproof/patch/apply.py",
+      "weight": 8
+    },
+    {
+      "id": "file:src/patchproof/pipeline.py",
+      "type": "file",
+      "label": "src/patchproof/pipeline.py",
+      "weight": 8
+    },
+    {
       "id": "file:a/main.py",
       "type": "file",
       "label": "a/main.py",
@@ -55,21 +83,15 @@
       "weight": 8
     },
     {
-      "id": "file:src/patchproof/pipeline.py",
+      "id": "file:docs/example-github-action.yml",
       "type": "file",
-      "label": "src/patchproof/pipeline.py",
+      "label": "docs/example-github-action.yml",
       "weight": 7
     },
     {
-      "id": "file:src/patchproof/sandbox/runner.py",
+      "id": "file:docs/HANDOFF.md",
       "type": "file",
-      "label": "src/patchproof/sandbox/runner.py",
-      "weight": 7
-    },
-    {
-      "id": "file:src/patchproof/patch/apply.py",
-      "type": "file",
-      "label": "src/patchproof/patch/apply.py",
+      "label": "docs/HANDOFF.md",
       "weight": 7
     },
     {
@@ -85,15 +107,15 @@
       "weight": 7
     },
     {
-      "id": "file:src/patchproof/__init__.py",
+      "id": "file:src/patchproof/report/attestation.py",
       "type": "file",
-      "label": "src/patchproof/__init__.py",
+      "label": "src/patchproof/report/attestation.py",
       "weight": 6
     },
     {
-      "id": "file:docs/example-github-action.yml",
+      "id": "file:src/patchproof/__init__.py",
       "type": "file",
-      "label": "docs/example-github-action.yml",
+      "label": "src/patchproof/__init__.py",
       "weight": 6
     },
     {
@@ -109,10 +131,10 @@
       "weight": 6
     },
     {
-      "id": "file:docs/HANDOFF.md",
+      "id": "file:docs/POSITIONING.md",
       "type": "file",
-      "label": "docs/HANDOFF.md",
-      "weight": 6
+      "label": "docs/POSITIONING.md",
+      "weight": 5
     },
     {
       "id": "file:s://docs.pytest",
@@ -124,12 +146,6 @@
       "id": "file:src/patchproof/init_cmd.py",
       "type": "file",
       "label": "src/patchproof/init_cmd.py",
-      "weight": 5
-    },
-    {
-      "id": "file:src/patchproof/report/attestation.py",
-      "type": "file",
-      "label": "src/patchproof/report/attestation.py",
       "weight": 5
     },
     {
@@ -145,27 +161,27 @@
       "weight": 5
     },
     {
+      "id": "file:tests/test_ingest.py",
+      "type": "file",
+      "label": "tests/test_ingest.py",
+      "weight": 4
+    },
+    {
       "id": "file:src/patchproof/sandbox/docker.py",
       "type": "file",
       "label": "src/patchproof/sandbox/docker.py",
       "weight": 4
     },
     {
-      "id": "file:src/patchproof/config.py",
-      "type": "file",
-      "label": "src/patchproof/config.py",
-      "weight": 4
-    },
-    {
-      "id": "file:docs/POSITIONING.md",
-      "type": "file",
-      "label": "docs/POSITIONING.md",
-      "weight": 4
-    },
-    {
       "id": "topic:patchproof",
       "type": "topic",
       "label": "patchproof",
+      "weight": 1
+    },
+    {
+      "id": "topic:claude",
+      "type": "topic",
+      "label": "claude",
       "weight": 1
     },
     {
@@ -181,6 +197,24 @@
       "weight": 1
     },
     {
+      "id": "topic:session",
+      "type": "topic",
+      "label": "session",
+      "weight": 1
+    },
+    {
+      "id": "topic:tests",
+      "type": "topic",
+      "label": "tests",
+      "weight": 1
+    },
+    {
+      "id": "topic:patch",
+      "type": "topic",
+      "label": "patch",
+      "weight": 1
+    },
+    {
       "id": "topic:base",
       "type": "topic",
       "label": "base",
@@ -193,15 +227,9 @@
       "weight": 1
     },
     {
-      "id": "topic:patch",
+      "id": "topic:next",
       "type": "topic",
-      "label": "patch",
-      "weight": 1
-    },
-    {
-      "id": "topic:draft",
-      "type": "topic",
-      "label": "draft",
+      "label": "next",
       "weight": 1
     },
     {
@@ -211,27 +239,9 @@
       "weight": 1
     },
     {
-      "id": "topic:working",
+      "id": "topic:summary",
       "type": "topic",
-      "label": "working",
-      "weight": 1
-    },
-    {
-      "id": "topic:pr-created",
-      "type": "topic",
-      "label": "pr-created",
-      "weight": 1
-    },
-    {
-      "id": "topic:create",
-      "type": "topic",
-      "label": "create",
-      "weight": 1
-    },
-    {
-      "id": "topic:pull",
-      "type": "topic",
-      "label": "pull",
+      "label": "summary",
       "weight": 1
     }
   ],
@@ -376,19 +386,103 @@
     },
     {
       "source": "session:claude-code:e1038840-cdc1-4b30-b70e-715de6294192",
-      "target": "file:src/patchproof/config.py",
-      "relation": "touched",
-      "weight": 4
-    },
-    {
-      "source": "session:claude-code:e1038840-cdc1-4b30-b70e-715de6294192",
       "target": "file:docs/POSITIONING.md",
       "relation": "touched",
       "weight": 4
     },
     {
       "source": "session:claude-code:e1038840-cdc1-4b30-b70e-715de6294192",
+      "target": "file:tests/test_ingest.py",
+      "relation": "touched",
+      "weight": 3
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "file:s://github.com",
+      "relation": "touched",
+      "weight": 2
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "file:src/patchproof/ingest/normalize.py",
+      "relation": "touched",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "file:src/patchproof/sandbox/runner.py",
+      "relation": "touched",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "file:src/patchproof/patch/apply.py",
+      "relation": "touched",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "file:src/patchproof/report/attestation.py",
+      "relation": "touched",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "file:src/patchproof/pipeline.py",
+      "relation": "touched",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "file:tests/test_ingest.py",
+      "relation": "touched",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "file:docs/POSITIONING.md",
+      "relation": "touched",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "file:docs/example-github-action.yml",
+      "relation": "touched",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "file:docs/HANDOFF.md",
+      "relation": "touched",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
       "target": "topic:patchproof",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:e1038840-cdc1-4b30-b70e-715de6294192",
+      "target": "topic:patchproof",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "topic:claude",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:e1038840-cdc1-4b30-b70e-715de6294192",
+      "target": "topic:claude",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "topic:main",
       "relation": "discusses",
       "weight": 1
     },
@@ -399,8 +493,56 @@
       "weight": 1
     },
     {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "topic:user",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
       "source": "session:claude-code:e1038840-cdc1-4b30-b70e-715de6294192",
       "target": "topic:user",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "topic:session",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:e1038840-cdc1-4b30-b70e-715de6294192",
+      "target": "topic:session",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "topic:tests",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:e1038840-cdc1-4b30-b70e-715de6294192",
+      "target": "topic:tests",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "topic:patch",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:e1038840-cdc1-4b30-b70e-715de6294192",
+      "target": "topic:patch",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "topic:base",
       "relation": "discusses",
       "weight": 1
     },
@@ -417,14 +559,20 @@
       "weight": 1
     },
     {
-      "source": "session:claude-code:e1038840-cdc1-4b30-b70e-715de6294192",
-      "target": "topic:patch",
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "topic:next",
       "relation": "discusses",
       "weight": 1
     },
     {
       "source": "session:claude-code:e1038840-cdc1-4b30-b70e-715de6294192",
-      "target": "topic:draft",
+      "target": "topic:next",
+      "relation": "discusses",
+      "weight": 1
+    },
+    {
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "topic:branch",
       "relation": "discusses",
       "weight": 1
     },
@@ -435,26 +583,14 @@
       "weight": 1
     },
     {
-      "source": "session:claude-code:e1038840-cdc1-4b30-b70e-715de6294192",
-      "target": "topic:working",
+      "source": "session:claude-code:ea7d46a9-8fe1-44e5-8cbe-03d2449b4c74",
+      "target": "topic:summary",
       "relation": "discusses",
       "weight": 1
     },
     {
       "source": "session:claude-code:e1038840-cdc1-4b30-b70e-715de6294192",
-      "target": "topic:pr-created",
-      "relation": "discusses",
-      "weight": 1
-    },
-    {
-      "source": "session:claude-code:e1038840-cdc1-4b30-b70e-715de6294192",
-      "target": "topic:create",
-      "relation": "discusses",
-      "weight": 1
-    },
-    {
-      "source": "session:claude-code:e1038840-cdc1-4b30-b70e-715de6294192",
-      "target": "topic:pull",
+      "target": "topic:summary",
       "relation": "discusses",
       "weight": 1
     }
