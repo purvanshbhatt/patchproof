@@ -2,11 +2,13 @@
 
 A PoC is treated as *untrusted data*. Its text is never injected verbatim into
 an LLM prompt (see patch.llm) and is never executed as a shell command on the
-host. HTTP/curl/nuclei PoCs are replayed over the wire; python PoCs run inside
-the sandbox runner, not on the host.
+host. HTTP/curl/nuclei PoCs are replayed over the wire. Python PoCs are code:
+the docker runner executes them inside the container, the local runner executes
+them on the host with a scrubbed environment (see SECURITY.md).
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import re
@@ -14,10 +16,13 @@ from dataclasses import dataclass, field
 from urllib.parse import urlsplit, urlunsplit
 
 import httpx
+import yaml
 
-# Markers that, if reflected in a response body, indicate a successful exploit
-# for the bundled fixtures and common leak-style PoCs. Case-insensitive.
-DEFAULT_LEAK_MARKERS = ("EXPLOIT_LEAK", "admin_password", "root:x:0:0", "/etc/passwd")
+# Markers that, if present in a response body, indicate a successful exploit
+# for the bundled fixtures and common leak-style PoCs. Case-insensitive. Each is
+# content only a real leak produces; strings an attacker sends (e.g. the path
+# "/etc/passwd") are excluded because apps echo input back in error pages.
+DEFAULT_LEAK_MARKERS = ("EXPLOIT_LEAK", "admin_password", "root:x:0:0")
 
 
 @dataclass
@@ -85,13 +90,7 @@ class PoC:
         ).hexdigest()
 
     def _abs_url(self, base_url: str) -> str:
-        url = self.payload.get("url", "/")
-        if url.startswith("http://") or url.startswith("https://"):
-            # Rehost onto the sandbox base_url; keep path + query only.
-            parts = urlsplit(url)
-            base = urlsplit(base_url)
-            return urlunsplit((base.scheme, base.netloc, parts.path, parts.query, ""))
-        return base_url.rstrip("/") + "/" + url.lstrip("/")
+        return base_url.rstrip("/") + _path_only(self.payload.get("url", "/"))
 
     def run_http(self, base_url: str, timeout: float = 10.0) -> ExploitResult:
         url = self._abs_url(base_url)
@@ -123,31 +122,27 @@ class PoC:
     def variants(self) -> list[PoC]:
         """Generate cheap payload variants (AIxCC-style variant PoVs) that a
         correct fix must also block. Over-fitted string blocks pass the base
-        PoC but fail these. HTTP/curl only.
+        PoC but fail these. Only query-string *values* are mutated, never
+        parameter names. A variant is evidence only if it also reproduces
+        before the patch; the pipeline filters on that.
         """
-        if self.kind not in ("http", "curl", "nuclei"):
-            return []
         url = self.payload.get("url", "/")
-        if "?" not in url:
+        if self.kind == "python" or "?" not in url:
             return []
         path, _, query = url.partition("?")
+        pairs = [kv.partition("=") for kv in query.split("&")]
         out: list[PoC] = []
-
-        def _mk(new_query: str, label: str) -> PoC:
-            p = dict(self.payload)
-            p["url"] = f"{path}?{new_query}"
-            return PoC(kind=self.kind, payload=p, oracle=self.oracle, label=label)
-
-        # 1. Upper/lower case flip of the query (defeats case-sensitive blocks).
-        flipped = "".join(c.lower() if c.isupper() else c.upper() for c in query)
-        if flipped != query:
-            out.append(_mk(flipped, "case-flip"))
-        # 2. URL-encode the single quotes (defeats literal "'" blocks).
-        if "'" in query:
-            out.append(_mk(query.replace("'", "%27"), "url-encoded-quote"))
-        # 3. Inline comment splice for SQL-ish payloads.
-        if " OR " in query.upper():
-            out.append(_mk(re.sub(r"(?i) OR ", "/**/OR/**/", query), "comment-splice"))
+        for label, mutate in (
+            ("case-flip", str.swapcase),
+            ("url-encoded-quote", lambda v: v.replace("'", "%27")),
+            ("comment-splice", lambda v: re.sub(r"(?i) (or|and|union|select) ", r"/**/\1/**/", v)),
+            ("double-slash", lambda v: v.replace("/", "//")),
+            ("dot-segment", lambda v: re.sub(r"/(?=[^/])", "/./", v)),
+        ):
+            new_query = "&".join(k + sep + mutate(v) for k, sep, v in pairs)
+            if new_query != query:
+                payload = dict(self.payload, url=f"{path}?{new_query}")
+                out.append(PoC(kind=self.kind, payload=payload, oracle=self.oracle, label=label))
         return out
 
 
@@ -164,35 +159,58 @@ def _strip(tok: str) -> str:
     return tok
 
 
+def _path_only(url: str) -> str:
+    """Reduce any URL form to path?query. The PoC is replayed against the
+    sandbox, never against the host it names."""
+    if "://" not in url and not url.startswith("/"):
+        url = "http://" + url  # curl treats a scheme-less argument as a host
+    if "://" in url:
+        parts = urlsplit(url)
+        url = urlunsplit(("", "", parts.path or "/", parts.query, ""))
+    return url
+
+
+# curl flags whose value is irrelevant to replay; consuming the value keeps it
+# from being mistaken for the URL.
+_CURL_SKIP = {"-o", "--output", "-m", "--max-time", "--connect-timeout", "-x", "--proxy",
+              "-w", "--write-out", "--retry", "-c", "--cookie-jar", "--resolve"}
+_CURL_HEADER = {"-b": "Cookie", "--cookie": "Cookie", "-A": "User-Agent",
+                "--user-agent": "User-Agent", "-e": "Referer", "--referer": "Referer"}
+_CURL_DATA = {"-d", "--data", "--data-raw", "--data-binary", "--data-urlencode", "--json"}
+
+
 def _parse_curl(text: str) -> dict:
-    args = _split_curl_args(text)
-    if args and _strip(args[0]) == "curl":
+    args = [_strip(a) for a in _split_curl_args(text.replace("\\\n", " "))]
+    if args and args[0] == "curl":
         args = args[1:]
-    method, url, body = "GET", "", None
+    method, url, body, ctype = "", "", None, ""
     headers: dict[str, str] = {}
-    i = 0
-    while i < len(args):
-        a = _strip(args[i])
-        if a in ("-X", "--request") and i + 1 < len(args):
-            method = _strip(args[i + 1])
-            i += 2
-        elif a in ("-H", "--header") and i + 1 < len(args):
-            kv = _strip(args[i + 1])
-            if ":" in kv:
-                k, v = kv.split(":", 1)
+    it = iter(args)
+    for a in it:
+        if a in ("-X", "--request"):
+            method = next(it, "")
+        elif a.startswith("-X") and len(a) > 2:
+            method = a[2:]
+        elif a in ("-H", "--header"):
+            k, sep, v = next(it, "").partition(":")
+            if sep:
                 headers[k.strip()] = v.strip()
-            i += 2
-        elif a in ("-d", "--data", "--data-raw", "--data-binary") and i + 1 < len(args):
-            body = _strip(args[i + 1])
-            if method == "GET":
-                method = "POST"
-            i += 2
-        elif a.startswith("-"):
-            i += 1
-        else:
+        elif a in _CURL_HEADER:
+            headers[_CURL_HEADER[a]] = next(it, "")
+        elif a in ("-u", "--user"):
+            headers["Authorization"] = "Basic " + base64.b64encode(next(it, "").encode()).decode()
+        elif a in _CURL_DATA:
+            # shortcut: one body only, --data-urlencode sent as written; join/encode if a PoC needs it.
+            body = next(it, "")
+            ctype = "application/json" if a == "--json" else "application/x-www-form-urlencoded"
+        elif a in _CURL_SKIP:
+            next(it, None)
+        elif not a.startswith("-"):
             url = a
-            i += 1
-    return {"method": method, "url": url, "headers": headers, "body": body}
+    if body is not None and not any(k.lower() == "content-type" for k in headers):
+        headers["Content-Type"] = ctype  # curl's own default for a data flag
+    return {"method": method or ("POST" if body is not None else "GET"),
+            "url": url, "headers": headers, "body": body}
 
 
 def _parse_raw_http(text: str) -> dict:
@@ -208,15 +226,15 @@ def _parse_raw_http(text: str) -> dict:
             in_body = True
         elif ":" in line:
             k, v = line.split(":", 1)
-            headers[k.strip()] = v.strip()
+            # The client recomputes framing headers; a stale value corrupts the request.
+            if k.strip().lower() not in ("content-length", "transfer-encoding"):
+                headers[k.strip()] = v.strip()
     body = "\n".join(body_lines) if body_lines else None
     return {"method": method.upper(), "url": path, "headers": headers, "body": body}
 
 
 def _parse_nuclei(text: str) -> tuple[dict, Oracle]:
     """Coarse Nuclei YAML/JSON parse: first request + first matcher."""
-    import yaml  # pyyaml is a dependency
-
     data = yaml.safe_load(text)
     reqs = data.get("http") or data.get("requests") or []
     payload = {"method": "GET", "url": "/", "headers": {}, "body": None}
@@ -224,9 +242,13 @@ def _parse_nuclei(text: str) -> tuple[dict, Oracle]:
     if reqs:
         r0 = reqs[0]
         payload["method"] = (r0.get("method") or "GET").upper()
-        paths = r0.get("path") or ["/"]
+        if "path" not in r0:
+            raise ValueError("Nuclei template has no http[0].path (raw requests are not supported)")
+        paths = r0["path"]
         raw = paths[0] if isinstance(paths, list) else paths
         payload["url"] = raw.replace("{{BaseURL}}", "").replace("{{Hostname}}", "") or "/"
+        payload["headers"] = dict(r0.get("headers") or {})
+        payload["body"] = r0.get("body")
         markers: list[str] = []
         status: int | None = None
         for m in r0.get("matchers", []):
@@ -256,18 +278,19 @@ def load_poc(path) -> PoC:
     first = stripped.split("\n", 1)[0].strip()
 
     if first.startswith("curl"):
-        payload = _parse_curl(stripped)
-        return PoC("curl", payload, oracle_override or Oracle())
-    if re.match(r"^(GET|POST|PUT|DELETE|PATCH|HEAD) ", first):
-        payload = _parse_raw_http(stripped)
-        return PoC("http", payload, oracle_override or Oracle())
-    if "requests" in stripped and "matchers" in stripped or first in ("id:", "info:"):
+        kind, payload, oracle = "curl", _parse_curl(stripped), Oracle()
+    elif re.match(r"^(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS) ", first):
+        kind, payload, oracle = "http", _parse_raw_http(stripped), Oracle()
+    elif re.search(r"^id:", stripped, re.M) and re.search(r"^(http|requests):", stripped, re.M):
         try:
-            payload, parsed_oracle = _parse_nuclei(stripped)
-            return PoC("nuclei", payload, oracle_override or parsed_oracle)
-        except Exception:
-            pass
-    return PoC("python", {"script": stripped}, oracle_override or Oracle())
+            payload, oracle = _parse_nuclei(stripped)
+        except yaml.YAMLError as e:
+            raise ValueError(f"invalid Nuclei template: {e}") from e
+        kind = "nuclei"
+    else:
+        return PoC("python", {"script": stripped}, oracle_override or Oracle())
+    payload["url"] = _path_only(payload["url"])
+    return PoC(kind, payload, oracle_override or oracle)
 
 
 def _read(path) -> str:

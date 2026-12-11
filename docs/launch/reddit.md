@@ -2,7 +2,7 @@
 
 ## r/netsec — title
 
-We built an open-source engine that verifies security patches by re-executing the original PoC in Docker (red → green, with signed attestations)
+We built an open-source engine that verifies security patches by re-executing the original PoC in Docker (red → green, with in-toto attestations)
 
 ## r/netsec — body
 
@@ -19,7 +19,7 @@ it's actually blocked. Static analyzers can't do it; they don't execute code.
 4. Hot-reload inside the container, re-execute the identical PoC.
 5. Iterate until blocked (GREEN), then run the project's native test suite.
 6. Emit: merge-ready `.patch`, auto-generated regression test locking the
-   scenario into CI, SHA-256 attestation (optional ed25519 signature).
+   scenario into CI, in-toto attestation (unsigned; sign it with cosign).
 
 Threat model notes: everything runs locally against localhost containers;
 the only egress is your chosen LLM endpoint. `--hardcoded-patch` mode is
@@ -27,7 +27,7 @@ fully offline and still produces attestations — useful as a CI gate for
 human-written fixes.
 
 Repo: https://github.com/purvanshbhatt/patchproof
-PyPI: https://pypi.org/project/patchproof/
+PyPI: https://pypi.org/project/patchproof-repro/
 
 Feedback wanted on: sandbox hardening (currently one container, no network
 isolation yet), Nuclei matcher coverage, and what evidence format your
@@ -41,7 +41,7 @@ I built a tool that takes a PoC exploit, patches your FastAPI/Flask/Express app 
 
 ## r/Python — body
 
-TL;DR: `pip install patchproof`, point it at a vulnerable app + a curl
+TL;DR: `pip install patchproof-repro`, point it at a vulnerable app + a curl
 command, and watch red turn green:
 
 ```bash
@@ -52,11 +52,11 @@ What happens under the hood:
 
 - **PoC ingestion:** parses curl commands, raw HTTP request dumps, and Nuclei
   JSON templates into a normalized executable assertion.
-- **Ephemeral sandbox:** detects your stack (FastAPI/Flask/Django/Express)
+- **Ephemeral sandbox:** detects your stack (FastAPI/Flask/Node)
   from requirements/package.json, builds a throwaway Docker image, mounts
   your source read-write so hot-reload picks up edits.
-- **AI patch loop:** tree-sitter-assisted locator finds the vulnerable
-  function, LiteLLM drafts a unified diff under a strict JSON contract,
+- **AI patch loop:** a sink-pattern locator ranks the likely vulnerable
+  files, LiteLLM drafts a unified diff under a strict JSON contract,
   applied via `git apply` with snapshot-based rollback between attempts
   (LLM diffs fail to apply more often than you'd think — we handle it).
 - **Regression gate:** runs your existing pytest/npm suite inside the same

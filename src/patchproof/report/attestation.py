@@ -3,7 +3,10 @@
 Emits an in-toto Statement (v1) with a custom predicate
 `patchproof/exploit-verified/v0.1`. The predicate records the PoC digest, the
 pre-patch and post-patch exploit outcomes, variant-PoC results, and the
-regression-test result. Labels are deliberately honest: a green run proves the
+regression-test result. Failed runs (weak patch, regression) are attested too,
+so consumers must read `predicate.verdict`, not just check the file exists.
+The statement is unsigned; wrap it in a DSSE envelope (e.g. `cosign
+attest-blob`) if you need signatures. Labels are deliberately honest: a green run proves the
 exploit (and its variants) is blocked and tests pass, NOT that the patch is
 semantically correct. `semantic_review` is always "none" unless a human signs.
 
@@ -32,6 +35,7 @@ class ExploitVerifiedPredicate:
     tool: str
     tool_version: str
     timestamp: str
+    verdict: str  # exploit-verified | weak-patch | regression
     poc_sha256: str
     poc_kind: str
     pre_patch_exploit_succeeded: bool
@@ -75,7 +79,8 @@ def now_iso() -> str:
 def tree_sha256(path: Path) -> str:
     h = hashlib.sha256()
     for p in sorted(Path(path).rglob("*")):
-        if p.is_file() and not any(x in p.parts for x in ("__pycache__", ".git", "node_modules", "venv", ".venv")):
+        skip = ("__pycache__", ".git", "node_modules", "venv", ".venv")
+        if p.is_file() and not any(x in p.relative_to(path).parts for x in skip):
             h.update(p.relative_to(path).as_posix().encode())
             h.update(p.read_bytes())
     return h.hexdigest()

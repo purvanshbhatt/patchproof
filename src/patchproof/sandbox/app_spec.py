@@ -1,11 +1,12 @@
 """Detect target app runtime, web framework, and entrypoint."""
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
-_PY_ENTRY = re.compile(r"^\s*(\w+)\s*=\s*(FastAPI|Flask)\s*\(", re.MULTILINE)
+_PY_ENTRY = re.compile(r"^\s*(\w+)\s*=\s*(?:\w+\.)?(FastAPI|Flask)\s*\(", re.MULTILINE)
 
 
 @dataclass
@@ -22,7 +23,7 @@ class AppSpec:
 
     @property
     def module(self) -> str:
-        return self.entry_file.rsplit(".", 1)[0]
+        return self.entry_file.rsplit(".", 1)[0].replace("/", ".")
 
     def local_run_cmd(self, host: str, port: int) -> list[str]:
         # python entries use `python -m <tool>` so no console-script on PATH is needed.
@@ -30,7 +31,7 @@ class AppSpec:
             return ["python", "-m", "uvicorn", f"{self.module}:{self.app_var}",
                     "--host", host, "--port", str(port)]
         if self.runtime == "python" and self.framework == "flask":
-            return ["python", "-m", "flask", "--app", self.module, "run",
+            return ["python", "-m", "flask", "--app", f"{self.module}:{self.app_var}", "run",
                     "--host", host, "--port", str(port)]
         if self.runtime == "python":
             return ["python", self.entry_file]
@@ -40,7 +41,7 @@ class AppSpec:
         if self.runtime == "python" and self.framework == "fastapi":
             return f"uvicorn {self.module}:{self.app_var} --host 0.0.0.0 --port {port}"
         if self.runtime == "python" and self.framework == "flask":
-            return f"flask --app {self.module} run --host 0.0.0.0 --port {port}"
+            return f"flask --app {self.module}:{self.app_var} run --host 0.0.0.0 --port {port}"
         if self.runtime == "python":
             return f"python {self.entry_file}"
         return f"node {self.entry_file}"
@@ -96,18 +97,23 @@ def _python_spec(app_path: Path) -> AppSpec:
 
 
 def _node_spec(app_path: Path) -> AppSpec:
-    pkg = (app_path / "package.json").read_text().lower()
+    text = (app_path / "package.json").read_text()
+    pkg = text.lower()
     fw = "express" if "express" in pkg else "fastify" if "fastify" in pkg else "node"
-    entry = "app.js" if (app_path / "app.js").exists() else (
-        "server.js" if (app_path / "server.js").exists() else "index.js"
-    )
+    try:
+        manifest = json.loads(text)
+    except ValueError as e:
+        raise ValueError(f"package.json is not valid JSON: {e}") from e
+    entry = manifest.get("main") or next(
+        (n for n in ("app.js", "server.js", "index.js") if (app_path / n).exists()), "index.js")
     return AppSpec(
         runtime="node",
         framework=fw,
         base_image="node:20-slim",
         install_cmd="npm install --silent",
         port=3000,
-        test_cmd="npm test --silent",
+        # No "test" script means nothing to run; `npm test` would fail on its placeholder.
+        test_cmd="npm test --silent" if (manifest.get("scripts") or {}).get("test") else "",
         entry_file=entry,
         app_var="app",
         asgi=False,

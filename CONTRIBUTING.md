@@ -23,12 +23,17 @@ used by both the test suite and the CI self-verify job.
 
 ```
 tests/fixtures/<name>/
-  app/              a runnable vulnerable web app (FastAPI, Flask, Express, ...)
-    requirements.txt (or package.json)
+  app/              a runnable vulnerable web app (FastAPI, Flask, Node)
+    requirements.txt (or package.json with a "test" script)
     test_app.py     asserts legitimate behavior is preserved (uses PATCHPROOF_BASE_URL)
   poc.txt           the exploit (curl / raw HTTP / nuclei / python)
   fix.patch         a root-cause fix, as a unified diff rooted at the app dir
+  overfit.patch     optional: a payload-string block that must be reported WEAK
 ```
+
+The vulnerability must be real (an actual injectable sink, not a string match on
+the payload), and at least one generated variant should reproduce against it.
+Node and plain-Python entrypoints must listen on the `PORT` environment variable.
 
 Generate `fix.patch` from a real edit so the context lines are exact:
 

@@ -1,8 +1,8 @@
 name: "PatchProof Verify"
 description: >
-  Verify a security patch by spinning up the app in Docker, re-executing the
-  PoC exploit, and running regression tests. Fails the job if the patch does
-  not block the exploit or breaks tests.
+  Verify a security patch by serving the app in a sandbox, re-executing the PoC
+  exploit and its variants, and running regression tests. Fails the job if the
+  exploit does not reproduce, the patch does not block it, or tests break.
 
 branding:
   icon: "shield"
@@ -10,16 +10,20 @@ branding:
 
 inputs:
   app-path:
-    description: "Path to the target application source."
+    description: "Path to the target application source (unpatched)."
     required: true
   poc-path:
-    description: "Path to the PoC exploit file (curl / raw HTTP / Nuclei JSON / Python)."
+    description: "Path to the PoC exploit file (curl / raw HTTP / Nuclei / Python)."
     required: true
   patch-file:
     description: "Unified diff to verify."
     required: true
+  runner:
+    description: "Sandbox backend: auto | local | docker."
+    required: false
+    default: "auto"
   python-version:
-    description: "Python version used to install patchproof."
+    description: "Python version used to run PatchProof."
     required: false
     default: "3.12"
 
@@ -30,16 +34,10 @@ runs:
       with:
         python-version: ${{ inputs.python-version }}
 
+    # Install the exact revision of PatchProof this action was pinned to.
     - name: Install PatchProof
       shell: bash
-      run: pip install patchproof
-
-    - name: Red baseline (PoC must reproduce)
-      shell: bash
-      run: |
-        echo "::group::Red baseline"
-        docker version
-        echo "::endgroup::"
+      run: pip install "$GITHUB_ACTION_PATH"
 
     - name: PatchProof verify
       shell: bash
@@ -47,17 +45,22 @@ runs:
         PATCHPROOF_APP: ${{ inputs.app-path }}
         PATCHPROOF_POC: ${{ inputs.poc-path }}
         PATCHPROOF_PATCH: ${{ inputs.patch-file }}
+        PATCHPROOF_RUNNER: ${{ inputs.runner }}
       run: |
         set -euo pipefail
         patchproof verify \
           --app "$PATCHPROOF_APP" \
           --poc "$PATCHPROOF_POC" \
-          --patch "$PATCHPROOF_PATCH"
+          --patch "$PATCHPROOF_PATCH" \
+          --runner "$PATCHPROOF_RUNNER"
 
-    - name: Upload attestations
+    - name: Upload attestation
       if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: patchproof-attestations
-        path: patchproof-out/
+        name: patchproof-attestation
+        path: |
+          patchproof-out/*/attestation.json
+          patchproof-out/*/fix.patch
+          patchproof-out/*/evidence/
         if-no-files-found: ignore

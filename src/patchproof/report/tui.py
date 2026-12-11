@@ -4,6 +4,7 @@ from __future__ import annotations
 from enum import Enum
 
 from rich.console import Console
+from rich.markup import escape
 from rich.panel import Panel
 from rich.table import Table
 
@@ -14,6 +15,7 @@ class Verdict(Enum):
     STILL_RED = "FAILED TO PATCH (exploit still succeeds)"
     VARIANTS_FAILED = "WEAK PATCH (base blocked, a variant still succeeds)"
     REGRESSION = "PATCH BROKE TESTS"
+    NO_APPLY = "PATCH DID NOT APPLY"
     NOT_EXPLOITABLE = "NOT EXPLOITABLE (PoC did not reproduce)"
 
 
@@ -23,6 +25,7 @@ _STYLE = {
     Verdict.STILL_RED: "bold white on red",
     Verdict.VARIANTS_FAILED: "bold black on yellow",
     Verdict.REGRESSION: "bold black on yellow",
+    Verdict.NO_APPLY: "bold black on yellow",
     Verdict.NOT_EXPLOITABLE: "bold white on blue",
 }
 
@@ -34,7 +37,7 @@ class LiveDisplay:
     def banner(self, run_id: str, app: str, poc: str, runner: str) -> None:
         self.console.print(Panel(
             f"[bold cyan]PatchProof[/bold cyan]  run [yellow]{run_id}[/yellow]\n"
-            f"app:    {app}\npoc:    {poc}\nrunner: {runner}",
+            f"app:    {escape(app)}\npoc:    {escape(poc)}\nrunner: {escape(runner)}",
             title="exploit-verified patching", border_style="cyan",
         ))
 
@@ -42,10 +45,10 @@ class LiveDisplay:
         self.console.print(f"[bold blue]->[/bold blue] [white]{stage}[/white]")
 
     def info(self, msg: str) -> None:
-        self.console.print(f"   [dim]{msg}[/dim]")
+        self.console.print(f"   [dim]{escape(msg)}[/dim]")  # msg may carry untrusted text
 
     def warn(self, msg: str) -> None:
-        self.console.print(f"   [yellow]warn:[/yellow] {msg}")
+        self.console.print(f"   [yellow]warn:[/yellow] {escape(msg)}")
 
     def attempt(self, current: int, total: int) -> None:
         self.console.print(f"   [bold]patch attempt {current}/{total}[/bold]")

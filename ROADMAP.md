@@ -1,22 +1,25 @@
 # PatchProof Roadmap
 
-Status: v0.1.0 — single-container local execution, live on
+Status: v0.2.0 in the repository (v0.1.0 is the latest release on PyPI/npm) —
+single-container local execution, live on
 [GitHub](https://github.com/purvanshbhatt/patchproof) /
-[PyPI](https://pypi.org/project/patchproof/) /
-[npm](https://www.npmjs.com/package/patchproof).
+[PyPI](https://pypi.org/project/patchproof-repro/) /
+[npm](https://www.npmjs.com/package/patchproof-repro).
 
 ## Community tier (open source, Apache-2.0) — free forever
 
 - [x] PoC ingestion: curl, raw HTTP, Nuclei JSON, Python scripts
-- [x] Ephemeral Docker sandbox (FastAPI / Flask / Django / Express detection)
+- [x] Two sandboxes: local subprocess (FastAPI / Flask / Node) and Docker (Python targets)
 - [x] Red baseline → AI patch loop → Green verdict
-- [x] Regression suite gate (`pytest` / `npm test`) inside the container
-- [x] Artifacts: `.patch`, auto-generated regression test, SHA-256 attestation
-- [x] Optional ed25519-signed attestations
+- [x] Variant-PoC replay: re-encoded exploits that reproduce pre-patch must also be blocked
+- [x] Regression suite gate (`pytest` / `npm test`)
+- [x] Artifacts: `.patch`, auto-generated regression tests, in-toto attestation, OpenVEX
+- [ ] Signed attestations (DSSE envelope / Sigstore); v0.2.0 emits unsigned statements
 - [x] GitHub Action (`action.yml`) + pre-commit hook (`.pre-commit-hooks.yaml`)
 - [x] MCP server for Cursor / Claude Code
-- [ ] Network isolation for the sandbox container (egress deny by default)
-- [ ] Multi-file diff support in the hand-rolled applier
+- [x] Network isolation for the Docker sandbox (`--network none`, no published port)
+- [ ] Node targets in the Docker sandbox
+- [ ] Django detection
 - [ ] Nuclei matcher coverage: dsl, regex, multi-status conditions
 - [ ] Go / Java runtime detection
 - [ ] Local LLM presets (Ollama one-liner config)

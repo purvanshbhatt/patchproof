@@ -34,3 +34,17 @@ def test_config_load(tmp_path):
 
 def test_config_absent(tmp_path):
     assert load(tmp_path) == {}
+
+
+def test_detect_node_entry_and_test_script():
+    spec = detect_app_spec(FIXTURES / "vuln-node-cmdi" / "app")
+    assert spec.runtime == "node"
+    assert spec.entry_file == "server.js"
+    assert spec.test_cmd  # package.json declares a test script
+
+
+def test_python_entry_in_a_package_becomes_a_dotted_module(tmp_path):
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "web.py").write_text("import flask\nserver = flask.Flask(__name__)\n")
+    spec = detect_app_spec(tmp_path)
+    assert (spec.framework, spec.app_var, spec.module) == ("flask", "server", "src.web")

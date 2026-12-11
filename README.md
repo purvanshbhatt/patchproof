@@ -3,8 +3,8 @@
 **Exploit-verified patching for web apps.** PatchProof reproduces an exploit
 against your app in a sandbox (red), applies a patch (yours or an LLM's),
 re-runs the exploit to prove it is blocked (green), replays mutated variants of
-the exploit, runs your regression tests, and emits a signed attestation plus a
-ready-to-run regression test.
+the exploit, runs your regression tests, and emits an in-toto attestation plus
+ready-to-run regression tests.
 
 The verdict is not "the scanner stopped complaining." It is **"the exploit no
 longer works, its variants no longer work, and your tests still pass"** —
@@ -33,8 +33,10 @@ consensus says you need:
 
 - **Variant replay.** AIxCC required patches to block *all variant* PoVs,
   because a patch that only blocks the exact payload (a WAF-style string check)
-  is over-fitted. PatchProof auto-mutates the PoC (case flips, URL-encoding,
-  comment splicing) and fails the patch if any variant still succeeds.
+  is over-fitted. PatchProof auto-mutates the PoC's query values (case flips,
+  URL-encoding, SQL comment splicing, path re-encodings), keeps the variants
+  that also reproduce *before* the patch, and fails the patch if any of them
+  still succeeds after it.
 - **Honest labels.** A fraction of patches that pass exploit-replay and tests
   are still semantically wrong. PatchProof records `semantic_review: none` and
   says so in the attestation, instead of claiming "fixed."
@@ -44,11 +46,21 @@ See [docs/POSITIONING.md](docs/POSITIONING.md) for the full landscape.
 ## Install
 
 ```bash
-pip install -e .            # or: uv pip install -e .
+pip install git+https://github.com/purvanshbhatt/patchproof
 ```
 
-The `local` runner needs only Python. The `docker` runner needs a running
-Docker daemon.
+Requires Python 3.11+ and `git`. On PyPI the distribution is named
+`patchproof-repro` (the bare name `patchproof` there is an unrelated project);
+0.2.0 is not released to PyPI yet, so install from git for the commands below.
+
+| Target | `--runner local` | `--runner docker` |
+|--------|------------------|-------------------|
+| FastAPI, Flask | yes (subprocess in a per-run venv) | yes (isolated container) |
+| Node (`http`, Express, Fastify) | yes (needs `node` and `npm`) | not yet |
+
+`--runner auto` (the default) picks Docker when the daemon is running and the
+target is Python, otherwise local. A Node or plain-Python entrypoint must listen
+on the `PORT` environment variable.
 
 ## Quickstart
 
@@ -67,16 +79,29 @@ Drop `--hardcoded-patch` to have an LLM generate the patch (needs
 patchproof run --app ./app --poc ./poc.txt --model anthropic/claude-sonnet-4-5
 ```
 
+A generated patch is only accepted once it blocks the exploit *and* every
+variant; otherwise it is rolled back and the model is told why. `patchproof
+init` writes a `patchproof.toml` so `--app`, `--poc`, `--model`, and `--runner`
+can be set once per repository.
+
 ## PoC formats
 
 PatchProof auto-detects and normalizes:
 
-- **curl** one-liners: `curl "http://host/?id=' OR '1'='1'"`
+- **curl** one-liners: `curl "http://host/?id=' OR '1'='1"` (headers, cookies,
+  basic auth, and data flags are honored; the host is ignored, requests only
+  ever go to the sandbox)
 - **raw HTTP** requests: `GET /admin?debug=1 HTTP/1.1` …
-- **Nuclei** templates (first request + matcher)
-- **Python** scripts (run inside the sandbox; print `EXPLOIT_OK` / `EXPLOIT_FAIL`)
+- **Nuclei** templates (first request: method, path, headers, body, and its
+  word/status matchers)
+- **Python** scripts that read `PATCHPROOF_BASE_URL` and print `EXPLOIT_OK` /
+  `EXPLOIT_FAIL`. They run inside the container with `--runner docker`, and on
+  the host with credentials stripped from the environment with `--runner local`.
 
-A leading directive line overrides the success oracle:
+By default an exploit counts as successful when the response is a 5xx or
+contains a leak marker (`EXPLOIT_LEAK`, `admin_password`, `root:x:0:0`).
+
+A leading directive line sets the oracle for your own target:
 
 ```
 #patchproof: marker=EXPLOIT_LEAK status=500
@@ -87,7 +112,8 @@ A leading directive line overrides the success oracle:
 | Verdict | Exit | Meaning |
 |---------|------|---------|
 | EXPLOIT-VERIFIED PATCH | 0 | exploit + variants blocked, tests pass |
-| NOT EXPLOITABLE | 0 | PoC did not reproduce; nothing to patch |
+| NOT EXPLOITABLE | 0 (`run`), 6 (`verify`) | PoC did not reproduce; nothing was patched or verified |
+| (error) | 1 | bad input, sandbox failed to start, or the LLM call failed |
 | FAILED TO PATCH | 2 | exploit still succeeds after every attempt |
 | PATCH BROKE TESTS | 3 | exploit blocked but regression tests fail |
 | PATCH DID NOT APPLY | 4 | diff could not be applied |
@@ -95,12 +121,13 @@ A leading directive line overrides the success oracle:
 
 ## CI gate
 
-`verify` applies a committed patch, re-runs the exploit and its variants, and
-runs your tests. No LLM. Exit code 0 only if the exploit is truly blocked — wire
-it as a required check:
+`verify` applies a committed patch to the unpatched app, re-runs the exploit and
+its variants, and runs your tests. No LLM. Exit code 0 only if the exploit
+reproduced first and is then blocked — a PoC that no longer fires fails the
+gate instead of passing it silently. Wire it as a required check:
 
 ```yaml
-- run: pip install patchproof
+- run: pip install git+https://github.com/purvanshbhatt/patchproof
 - run: |
     patchproof verify \
       --app ./app --poc ./security/poc.txt --patch ./security/fix.patch \
@@ -108,17 +135,26 @@ it as a required check:
 ```
 
 A fuller example is in [docs/example-github-action.yml](docs/example-github-action.yml).
+The repository is also a composite GitHub Action (`uses:
+purvanshbhatt/patchproof@<ref>` with `app-path`, `poc-path`, `patch-file`), a
+[pre-commit hook](.pre-commit-hooks.yaml), and an MCP server (`pip install
+'patchproof-repro[mcp]'`, then `python -m patchproof.mcp.server`).
 
 ## Output artifacts
 
-Each run writes to `patchproof-out/<run-id>/`:
+Each `run` or `verify` writes to `patchproof-out/<run-id>/`:
 
 - `fix.patch` — the effective patch (diff vs baseline)
 - `attestation.json` — an [in-toto](https://in-toto.io/) Statement with a
-  `patchproof/exploit-verified/v0.1` predicate: PoC digest, pre/post outcomes,
-  variant results, regression result, and an explicit disclaimer
+  `patchproof/exploit-verified/v0.1` predicate: `verdict`, PoC digest, pre/post
+  outcomes, variant results, regression result, and an explicit disclaimer.
+  Weak-patch and regression outcomes are attested too, so read `verdict`. The
+  statement is unsigned; wrap it with `cosign attest-blob` if you need a
+  signature.
 - `artifacts/test_patchproof_regression.py` — a pytest that replays the exploit
-- `artifacts/patchproof-regression.yaml` — a Nuclei template for the same
+  (fails on the unpatched app, passes on the patched one)
+- `artifacts/patchproof-regression.yaml` — a Nuclei template for the same,
+  which PatchProof itself accepts back as a PoC
 - `evidence/` — raw red/green/attempt records
 
 Add `--emit-vex --vuln-id CVE-XXXX-NNNN` to also write an OpenVEX `fixed`
@@ -127,8 +163,9 @@ statement.
 ## Security
 
 PatchProof runs untrusted PoCs and vulnerable apps. The PoC is treated as data,
-the LLM never sees it raw, and the Docker runner uses `--network none`, no
-published port, dropped capabilities, and no Docker socket. See
+the LLM never sees the payload, and the Docker runner uses `--network none`, no
+published port, dropped capabilities, and no Docker socket. The local runner is
+not a sandbox; use it for targets you already trust. See
 [SECURITY.md](SECURITY.md) for the full threat model and the limits of a green
 verdict.
 
@@ -144,16 +181,21 @@ patchproof/
   patch/llm.py          injection-safe LLM patch generation (LiteLLM)
   report/attestation.py in-toto predicate + OpenVEX
   report/tui.py         Rich progress output
+  mcp/server.py         MCP tools: patchproof_run, patchproof_verify
+  config.py             patchproof.toml defaults
   pipeline.py           the red -> green -> attest orchestration
 ```
 
 ## Development
 
 ```bash
-pip install -e '.[dev]'
+pip install -e '.[dev]'     # or: uv pip install -e '.[dev]'
 ruff check src tests
 pytest
 ```
+
+The bundled fixtures are real vulnerabilities: SQL injection (FastAPI +
+sqlite), path traversal (Flask), and command injection (Node).
 
 ## License
 

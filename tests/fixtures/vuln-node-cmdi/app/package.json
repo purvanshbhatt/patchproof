@@ -1,0 +1,8 @@
+{
+  "name": "vuln-node-cmdi",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "test": "node test.js"
+  }
+}

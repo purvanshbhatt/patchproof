@@ -27,7 +27,7 @@ def locate(red: ExploitResult, workdir: Path, max_files: int = 3, max_bytes: int
     for p in workdir.rglob("*"):
         if not p.is_file() or p.suffix not in _SRC_EXT:
             continue
-        if any(part in _IGNORE for part in p.parts):
+        if any(part in _IGNORE for part in p.relative_to(workdir).parts):
             continue
         try:
             text = p.read_text()

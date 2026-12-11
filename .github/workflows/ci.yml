@@ -46,3 +46,19 @@ jobs:
             --poc tests/fixtures/vuln-flask-pathtraversal/poc.txt \
             --patch tests/fixtures/vuln-flask-pathtraversal/fix.patch \
             --runner local
+      - name: Verify Node command-injection fix
+        run: |
+          patchproof verify \
+            --app tests/fixtures/vuln-node-cmdi/app \
+            --poc tests/fixtures/vuln-node-cmdi/poc.txt \
+            --patch tests/fixtures/vuln-node-cmdi/fix.patch \
+            --runner local
+      - name: Over-fitted SQLi patch must be rejected as WEAK (exit 5)
+        run: |
+          set +e
+          patchproof verify \
+            --app tests/fixtures/vuln-fastapi-sqli/app \
+            --poc tests/fixtures/vuln-fastapi-sqli/poc.txt \
+            --patch tests/fixtures/vuln-fastapi-sqli/overfit.patch \
+            --runner local
+          test $? -eq 5

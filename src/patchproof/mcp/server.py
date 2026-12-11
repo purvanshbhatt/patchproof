@@ -34,11 +34,13 @@ SERVER_VERSION = "0.2.0"
 # Maps a pipeline exit code to a human-readable verdict. These mirror the exit
 # codes documented in patchproof.pipeline and surfaced by the CLI.
 _VERDICTS = {
-    0: "exploit-verified (exploit and variants blocked, tests pass) or not exploitable",
+    0: "exploit-verified (exploit and variants blocked, tests pass); for patchproof_run, also not exploitable",
+    1: "tool error (bad input, sandbox failed to start, or LLM call failed)",
     2: "failed to patch (exploit still succeeds)",
     3: "patch broke regression tests",
     4: "patch did not apply",
     5: "weak patch (base blocked, but a variant still succeeds)",
+    6: "PoC did not reproduce; nothing was verified",
 }
 
 
@@ -127,7 +129,7 @@ async def _serve_stdio() -> None:  # pragma: no cover - requires `mcp` extra
         from mcp.server import Server  # type: ignore
         from mcp.server.stdio import stdio_server  # type: ignore
     except ImportError:
-        sys.stderr.write("install the [mcp] extra: pip install 'patchproof[mcp]'\n")
+        sys.stderr.write("install the [mcp] extra: pip install 'patchproof-repro[mcp]'\n")
         sys.exit(2)
 
     server = Server(SERVER_NAME)

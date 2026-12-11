@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 _IGNORE = {".git", "__pycache__", "node_modules", ".venv", "venv", "patchproof-out"}
+# Runtime droppings must not count as "the patch changed the tree".
+_GIT_EXCLUDE = "__pycache__/\n*.pyc\n.pytest_cache/\nnode_modules/\n"
 
 
 def _git(workdir: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -27,16 +29,28 @@ class WorkCopy:
     dest: Path
 
     def setup(self) -> Path:
-        self.src = Path(self.src)
-        self.dest = Path(self.dest)
+        self.src = Path(self.src).resolve()
+        self.dest = Path(self.dest).resolve()
+        if not self.src.is_dir():
+            raise ValueError(f"app path is not a directory: {self.src}")
         if self.dest.exists():
             shutil.rmtree(self.dest)
-        shutil.copytree(self.src, self.dest, ignore=shutil.ignore_patterns(*_IGNORE))
+        by_name = shutil.ignore_patterns(*_IGNORE)
+
+        def ignore(directory: str, names: list[str]) -> set[str]:
+            # Also skip whatever contains dest (e.g. --app . --out ./out), or
+            # copytree recurses into its own destination.
+            return set(by_name(directory, names)) | {
+                n for n in names if self.dest.is_relative_to(Path(directory) / n)}
+
+        shutil.copytree(self.src, self.dest, ignore=ignore)
         _git(self.dest, "init", "-q")
+        (self.dest / ".git" / "info").mkdir(exist_ok=True)
+        (self.dest / ".git" / "info" / "exclude").write_text(_GIT_EXCLUDE)
         _git(self.dest, "config", "user.email", "patchproof@local")
         _git(self.dest, "config", "user.name", "patchproof")
         _git(self.dest, "add", "-A")
-        _git(self.dest, "commit", "-q", "-m", "baseline", "--allow-empty")
+        _git(self.dest, "commit", "-q", "-m", "baseline", "--allow-empty", "--no-gpg-sign", "--no-verify")
         return self.dest
 
 
